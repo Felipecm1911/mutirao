@@ -31,7 +31,7 @@ jobs:
       - name: Cobertura no resumo
         run: |
           awk -F, 'NR>1 {m+=$8; c+=$9; bm+=$6; bc+=$7} END {printf "### Cobertura do backend\n\n| Linhas | Ramos |\n|---|---|\n| %.1f%% | %.1f%% |\n", 100*c/(c+m), 100*bc/(bc+bm)}' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: backend-relatorios
@@ -54,7 +54,7 @@ jobs:
           java-version: '21'
           cache: maven
       - run: ./mvnw -B -Pmutation test-compile org.pitest:pitest-maven:mutationCoverage
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pit-relatorio
           path: backend/target/pit-reports/
@@ -101,7 +101,7 @@ jobs:
         working-directory: frontend
       - run: npm run e2e
         working-directory: frontend
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-relatorio
