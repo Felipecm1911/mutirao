@@ -1,0 +1,209 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Mutirão: verde-mata para agir, amarelo-ipê só para prazo e "acabou de mudar".
+ * Fundo cinza levemente esverdeado (não creme), tinta verde-quase-preta.
+ */
+:root {
+  --paper: #f3f4f1;
+  --surface: #ffffff;
+  --sunken: #e8ebe6;
+  --ink: #17211c;
+  --ink-soft: #55635b;
+  --line: #d5dbd4;
+  --mata: #0b6e4f;
+  --mata-ink: #ffffff;
+  --mata-soft: #ddefe6;
+  --ipe: #e8a317;
+  --ipe-ink: #7a4f00;
+  --ipe-soft: #fcefc7;
+  --danger: #b42318;
+  --danger-soft: #fde7e4;
+  /* séries dos gráficos (validadas no validate_palette do dataviz, contra o fundo de cada tema) */
+  --chart-done: #0e7a55;
+  --chart-created: #3f6fc4;
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #0f1512;
+  --surface: #17201b;
+  --sunken: #212c26;
+  --ink: #e4ebe6;
+  --ink-soft: #9fb0a6;
+  --line: #2d3a33;
+  --mata: #3fbf8f;
+  --mata-ink: #04261a;
+  --mata-soft: #163a2d;
+  --ipe: #f2c14e;
+  --ipe-ink: #f5cf6e;
+  --ipe-soft: #3a2f12;
+  --danger: #ff8a7a;
+  --danger-soft: #45201c;
+  --chart-done: #2fa978;
+  --chart-created: #557bcc;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-mata: var(--mata);
+  --color-mata-ink: var(--mata-ink);
+  --color-mata-soft: var(--mata-soft);
+  --color-ipe: var(--ipe);
+  --color-ipe-ink: var(--ipe-ink);
+  --color-ipe-soft: var(--ipe-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-display: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mata);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* em components (abaixo dos utilitários): classes no JSX sobrescrevem */
+  .btn-primary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-[background-color,filter] duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-mata text-mata-ink hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply border border-line bg-surface text-ink hover:bg-sunken;
+  }
+  .btn-danger {
+    @apply border border-danger/40 bg-surface text-danger hover:bg-danger-soft;
+  }
+  .icon-btn {
+    @apply inline-grid size-9 shrink-0 place-items-center rounded-md text-ink-soft hover:bg-sunken hover:text-ink;
+  }
+  .field {
+    @apply w-full rounded-md border border-line bg-surface px-3 py-2 text-ink placeholder:text-ink-soft/70 focus:border-mata focus:ring-2 focus:ring-mata/25 focus:outline-none aria-[invalid=true]:border-danger;
+  }
+  .label {
+    @apply mb-1 block text-sm font-semibold text-ink;
+  }
+  .panel {
+    @apply rounded-lg border border-line bg-surface p-5;
+  }
+  .tab {
+    @apply -mb-px border-b-2 border-transparent px-1 pb-2.5 text-sm font-semibold text-ink-soft hover:text-ink;
+  }
+  .tab[aria-current='page'] {
+    @apply border-mata text-ink;
+  }
+}
+
+/* Avatar: cor estável por pessoa (--h vem do id) */
+.avatar {
+  background: hsl(var(--h) 42% 86%);
+  color: hsl(var(--h) 55% 22%);
+}
+.dark .avatar {
+  background: hsl(var(--h) 28% 30%);
+  color: hsl(var(--h) 60% 90%);
+}
+
+.prio-urgent {
+  color: var(--danger);
+}
+.prio-high {
+  color: var(--ipe-ink);
+}
+.prio-medium {
+  color: var(--ink-soft);
+}
+.prio-low {
+  color: var(--ink-soft);
+}
+
+/* Cartão que outra pessoa acabou de mexer: contorno ipê que some sozinho */
+.touched {
+  animation: touched 2.4s ease-out;
+}
+@keyframes touched {
+  0%,
+  60% {
+    box-shadow: 0 0 0 2px var(--ipe);
+  }
+  100% {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
+/* Janelas nativas */
+dialog.modal {
+  margin: auto;
+  width: calc(100% - 2rem);
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+dialog.sheet {
+  margin: 0 0 0 auto;
+  width: min(44rem, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100%;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: rgb(10 20 15 / 0.45);
+}
+dialog[open].sheet {
+  animation: sheet-in 0.18s ease-out;
+}
+@keyframes sheet-in {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* prévia do login: o cartão destacado como se alguém tivesse acabado de mexer */
+.touched-static {
+  box-shadow: 0 0 0 2px var(--ipe);
+}
