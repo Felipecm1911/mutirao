@@ -1,0 +1,10 @@
+# Perfil de produção: SPRING_PROFILES_ACTIVE=prod
+logging:
+  # uma linha JSON por evento (ECS), com o requestId de cada pedido: pronto para Loki, Elastic, CloudWatch...
+  structured.format.console: ecs
+server:
+  servlet.session.cookie.secure: true
+app:
+  rate.signups-per-hour: 20
+  # em produção o WebSocket só aceita a origem pública
+  extra-ws-origins: ""
