@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test'
+import { expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test'
 
 const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`
 
@@ -21,8 +21,8 @@ export async function call<T = unknown>(page: Page, method: string, url: string,
 export type Person = { page: Page; id: string; name: string; email: string }
 
 /** Conta nova, já logada numa aba própria (contexto isolado). */
-export async function person(browser: Browser, name = 'Pessoa E2E'): Promise<Person> {
-  const page = await (await browser.newContext({ locale: 'pt-BR' })).newPage()
+export async function person(browser: Browser, name = 'Pessoa E2E', options: BrowserContextOptions = {}): Promise<Person> {
+  const page = await (await browser.newContext({ locale: 'pt-BR', ...options })).newPage()
   await page.goto('/entrar')
   const email = `e2e-${uid()}@teste.com`
   const me = await call<{ id: string }>(page, 'POST', '/auth/signup', { name, email, password: 'senha-forte-123' })
@@ -32,19 +32,21 @@ export async function person(browser: Browser, name = 'Pessoa E2E'): Promise<Per
 export type Board = { owner: Person; orgId: string; projectId: string; key: string; columns: { id: string; name: string }[] }
 
 /** Organização + projeto novos do `owner`, com tarefas de título dado na primeira coluna. */
-export async function board(owner: Person, titles: string[] = []): Promise<Board> {
+export async function board(owner: Person, titles: string[] = [], named?: { key: string; name: string }): Promise<Board> {
   const org = await call<{ id: string }>(owner.page, 'POST', '/orgs', { name: `Org ${uid()}` })
-  const key = `E${uid()
-    .slice(-5)
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, 'X')}`
+  const key =
+    named?.key ??
+    `E${uid()
+      .slice(-5)
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, 'X')}`
   const project = await call<{ id: string; columns: { id: string; name: string }[] }>(
     owner.page,
     'POST',
     `/orgs/${org.id}/projects`,
     {
       key,
-      name: 'Projeto E2E',
+      name: named?.name ?? 'Projeto E2E',
     },
   )
   for (const title of titles) {
@@ -83,7 +85,7 @@ export async function addMember(b: Board, who: Person, role: 'MANAGER' | 'MEMBER
 
 export async function openBoard(p: Person, b: Board) {
   await p.page.goto(`/p/${b.projectId}`)
-  await expect(p.page.getByRole('heading', { name: 'Projeto E2E' })).toBeVisible()
+  await expect(p.page.getByRole('region', { name: 'A fazer', exact: true })).toBeVisible()
 }
 
 /** Cartões de uma coluna, na ordem da tela. */

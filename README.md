@@ -3,7 +3,9 @@
 Gerenciamento de projetos para equipes: organizações, equipes, quadro Kanban, comentários, anexos, notificações em
 tempo real e relatórios. Implementação própria, inspirada em funcionalidades comuns de ferramentas como Trello e Jira.
 
-![Quadro Kanban do projeto "Novo site institucional"](docs/img/quadro.png)
+![Duas pessoas no mesmo quadro: a da esquerda arrasta os cartões e a tela da direita se atualiza sozinha, com destaque amarelo](docs/img/tempo-real.gif)
+
+*À esquerda a Ana arrasta os cartões; à direita, a tela da Bia acompanha na hora, sem recarregar.*
 
 [![CI](https://github.com/Felipecm1911/mutirao/actions/workflows/ci.yml/badge.svg)](https://github.com/Felipecm1911/mutirao/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Felipecm1911/mutirao/actions/workflows/codeql.yml/badge.svg)](https://github.com/Felipecm1911/mutirao/actions/workflows/codeql.yml)
